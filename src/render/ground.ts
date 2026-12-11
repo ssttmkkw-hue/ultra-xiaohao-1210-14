@@ -179,6 +179,63 @@ function waterMaterial() {
   return m;
 }
 
+// ------------------------------------------------------------------ vacant lot vegetation
+function wildLot(p: Parcel, quality: number): THREE.Group {
+  const rng = new RNG(p.x0 * 31 + p.z0 * 7 + 5);
+  const b = new Builder();
+  const w = p.x1 - p.x0, d = p.z1 - p.z0;
+  const y = 0.05;
+  const inLot = (m: number) => [p.x0 + m + rng.range(0, w - m * 2), p.z0 + m + rng.range(0, d - m * 2)];
+  const greens = [0x5f8a45, 0x6f9a4c, 0x557d3e, 0x7aa356, 0x4c7438];
+  // shrubs in loose clusters near the back and edges
+  const nShrub = quality >= 1 ? 9 : 5;
+  for (let i = 0; i < nShrub; i++) {
+    const back = rng.chance(0.65);
+    const x = p.x0 + 0.6 + rng.range(0, w - 1.2);
+    const z = back ? (p.facing === 0 ? p.z0 + rng.range(0.5, 2.2) : p.z1 - rng.range(0.5, 2.2)) : p.z0 + rng.range(0.8, d - 0.8);
+    const r = rng.range(0.25, 0.5);
+    b.add('foliage', blob(r, 2, 0.3, rng.int(1, 999)), M(x, y + r * 0.7, z, 0, 0, 0, 1, rng.range(0.75, 1.15), 1), greens[rng.int(0, greens.length - 1)]);
+    if (rng.chance(0.5)) b.add('foliage', blob(r * 0.7, 1, 0.35, rng.int(1, 999)), M(x + r * 0.8, y + r * 0.45, z + rng.range(-0.2, 0.2)), greens[rng.int(0, greens.length - 1)]);
+    if (rng.chance(0.35)) for (let k = 0; k < 5; k++) b.add('plain', sphere(0.035, 6, 4), M(x + rng.range(-r, r) * 0.8, y + r * (0.9 + rng.range(0, 0.6)), z + rng.range(-r, r) * 0.8), [0xf4f0e6, 0xe9a0b8, 0xf2d06a][i % 3]);
+  }
+  // a young tree or two
+  for (let i = 0; i < (rng.chance(0.6) ? 2 : 1); i++) {
+    const [x, z] = inLot(1.2);
+    const h = rng.range(1.1, 1.7);
+    b.add('wood', cyl(0.035, 0.055, h, 6), M(x, y + h / 2, z), 0x6b4f3a);
+    b.add('foliage', blob(0.5, 2, 0.28, rng.int(1, 999)), M(x, y + h + 0.25, z), greens[rng.int(0, 3)]);
+    b.add('foliage', blob(0.34, 1, 0.3, rng.int(1, 999)), M(x + 0.25, y + h + 0.05, z + 0.15), greens[rng.int(0, 3)]);
+  }
+  // mossy rocks
+  for (let i = 0; i < 4; i++) { const [x, z] = inLot(0.5); const r = rng.range(0.08, 0.2); b.add('stone', blob(r, 1, 0.25, rng.int(1, 999)), M(x, y + r * 0.3, z, 0, rng.range(0, 3), 0, 1, 0.6, 1), rng.chance(0.5) ? 0x9a948a : 0x8a9478); }
+  // wildflower drifts
+  const fl = [0xf4f0e6, 0xe9c34a, 0xd96f8f, 0x9a83d8, 0xf09a5a];
+  for (let c = 0; c < 4; c++) {
+    const [cx, cz] = inLot(0.8);
+    const col = fl[rng.int(0, fl.length - 1)];
+    for (let k = 0; k < (quality >= 1 ? 14 : 7); k++) {
+      const x = cx + rng.range(-0.6, 0.6), z = cz + rng.range(-0.45, 0.45), h = rng.range(0.1, 0.22);
+      b.add('foliage', cyl(0.006, 0.006, h, 3), M(x, y + h / 2, z), 0x5c8a40);
+      b.add('plain', sphere(0.03, 5, 4), M(x, y + h, z, 0, 0, 0, 1, 0.6, 1), col);
+    }
+  }
+  // a forgotten wheelbarrow or a stack of old crates gives each lot a story
+  const [ox, oz] = inLot(1.0);
+  if (rng.chance(0.5)) {
+    b.add('wood', rbox(0.5, 0.18, 0.36, 0.02, 1), M(ox, y + 0.3, oz, 0.1, 0.4), 0x8a6a4a);
+    b.add('metal', new THREE.TorusGeometry(0.1, 0.025, 6, 14), M(ox + 0.3 * Math.cos(0.4), y + 0.12, oz - 0.3 * Math.sin(0.4), 0, 0.4 + Math.PI / 2), 0x4a4a4a);
+    for (const s2 of [-1, 1]) b.add('wood', cyl(0.015, 0.015, 0.6, 5), M(ox - 0.35 * Math.cos(0.4) + s2 * 0.12 * Math.sin(0.4), y + 0.3, oz + 0.35 * Math.sin(0.4) + s2 * 0.12 * Math.cos(0.4), 0, 0.4, Math.PI / 2 - 0.3), 0x7a5a3a);
+  } else {
+    b.add('wood', rbox(0.4, 0.28, 0.32, 0.02, 1), M(ox, y + 0.14, oz, 0, 0.3), 0x9c7a52);
+    b.add('wood', rbox(0.36, 0.26, 0.3, 0.02, 1), M(ox + 0.05, y + 0.41, oz + 0.02, 0, 0.6), 0xa8865c);
+    b.add('wood', rbox(0.38, 0.26, 0.3, 0.02, 1), M(ox + 0.42, y + 0.13, oz + 0.1, 0, -0.2), 0x8f6e48);
+  }
+  const g = b.build({ cast: true, receive: true, name: 'wild-' + p.id });
+  const grp = new THREE.Group();
+  grp.add(g);
+  return grp;
+}
+
 // ------------------------------------------------------------------ class
 export class Ground {
   group = new THREE.Group();
@@ -190,6 +247,7 @@ export class Ground {
   private surf: THREE.Mesh | null = null;
   private sides: THREE.Group | null = null;
   private lotGroup = new THREE.Group();
+  private wild = new Map<string, THREE.Group>();
   private grass: THREE.Group | null = null;
   readonly S: number;
   topMat: THREE.MeshStandardMaterial;
@@ -234,7 +292,10 @@ export class Ground {
     }
     const pk = parcels.map((p) => (p.owned ? 1 : 0)).join('');
     if (pk !== this.parcelKey) { this.parcelKey = pk; this.buildLots(parcels); }
+    if (!this.wild.size) for (const p of parcels) if (p.id !== 'PLAZA') { const g = wildLot(p, this.quality); this.wild.set(p.id, g); this.group.add(g); }
   }
+  /** vacant lots keep their shrubs and wildflowers until something is built on them */
+  setOccupied(ids: Set<string>) { for (const [id, g] of this.wild) g.visible = !ids.has(id); }
 
   private buildSurface(tiles: Uint8Array) {
     if (this.surf) { this.group.remove(this.surf); this.surf.geometry.dispose(); }

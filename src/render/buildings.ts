@@ -558,13 +558,25 @@ function buildStall(b: Building): BuildingView {
       base.add('wood', rbox(0.04, 0.44, 0.04, 0.008, 1), M(1 + sx * 0.75, 0.21, cz - 0.24, 0, 0.12), woodD);
       base.add('wood', rbox(0.04, 0.44, 0.04, 0.008, 1), M(1 + sx * 0.75, 0.21, cz + 0.24, 0, -0.12), woodD);
     }
-    base.add('cloth', rbox(1.74, 0.012, 0.66, 0.004, 1), M(1, 0.452, cz), 0xf3ecdc);
-    base.add('cloth', new THREE.PlaneGeometry(1.74, 0.22), M(1, 0.34, cz + 0.331), 0xc8553d);
-    // crates
-    for (const [x, z, r] of [[0.25, 0.25, 0.2], [1.75, 0.3, -0.3]]) base.add('wood', rbox(0.34, 0.24, 0.28, 0.015, 1), M(x, 0.12, z, r), 0xc49a6a);
-    // cardboard sign
-    base.add('plain', rbox(0.36, 0.26, 0.015, 0.004, 1), M(1.6, 0.6, cz + 0.1, 0, -0.25), 0xd8c39d);
-  } else {
+    // red-and-cream gingham cloth: woven checks + a scalloped front drop
+    const GX = 12, GZ = 5;
+    for (let i = 0; i < GX; i++) for (let j = 0; j < GZ; j++) {
+      const a = (i + j) % 2 === 0;
+      base.add('cloth', new THREE.PlaneGeometry(1.74 / GX, 0.66 / GZ).rotateX(-Math.PI / 2), M(1 - 0.87 + (i + 0.5) * 1.74 / GX, 0.452, cz - 0.33 + (j + 0.5) * 0.66 / GZ), a ? 0xb8513c : 0xe4d4b4);
+    }
+    for (let i = 0; i < GX; i++) base.add('cloth', new THREE.PlaneGeometry(1.74 / GX, 0.2), M(1 - 0.87 + (i + 0.5) * 1.74 / GX, 0.35, cz + 0.331), i % 2 ? 0xb8513c : 0xe4d4b4);
+    for (let i = 0; i < GX; i++) base.add('cloth', new THREE.CircleGeometry(1.74 / GX / 2, 8, Math.PI, Math.PI), M(1 - 0.87 + (i + 0.5) * 1.74 / GX, 0.25, cz + 0.332), i % 2 ? 0xb8513c : 0xe4d4b4);
+    // crates of fruit and a burlap rice sack
+    for (const [x, z, r] of [[0.25, 0.25, 0.2], [1.75, 0.3, -0.3]]) {
+      base.add('wood', rbox(0.34, 0.24, 0.28, 0.015, 1), M(x, 0.12, z, r), 0xc49a6a);
+      for (let k = 0; k < 6; k++) base.add('plain', sphere(0.045, 8, 6), M(x + ((k % 3) - 1) * 0.09, 0.25, z + (k < 3 ? -0.05 : 0.06), 0, 0, 0, 1.2, 1, 1), x < 1 ? 0xf2d43a : 0x9bbf4a);
+    }
+    base.add('cloth', blob(0.17, 1, 0.15, 5), M(0.05, 0.2, 1.4, 0.3, 0, 0, 1, 1.35, 1), 0xcdb58a);
+    base.add('cloth', cyl(0.06, 0.09, 0.08, 8), M(0.05, 0.43, 1.4), 0xbfa57a);
+    // hand-written chalkboard on a little A-frame
+    for (const s2 of [-1, 1]) base.add('wood', rbox(0.34, 0.46, 0.025, 0.008, 1), M(1.78, 0.23, cz + 0.72 + s2 * 0.06, s2 * 0.16, -0.35), 0x7a5236);
+    base.add('dark', rbox(0.28, 0.36, 0.03, 0.004, 1), M(1.78, 0.25, cz + 0.79, 0.16, -0.35), 0x2f3a33);
+    for (let k = 0; k < 4; k++) base.add('plain', rbox(0.14 + (k % 2) * 0.06, 0.018, 0.005, 0.002, 1), M(1.78 - Math.sin(0.35) * 0.0, 0.36 - k * 0.07, cz + 0.81, 0.16, -0.35), k === 0 ? 0xf2d43a : 0xf0ece0);  } else {
     // wooden cart with wheels
     base.add('wood', rbox(1.8, 0.5, 0.7, 0.03, 2), M(1, 0.38, cz), wood);
     for (let i = 0; i < 6; i++) base.add('wood', rbox(0.02, 0.48, 0.02, 0.005, 1), M(0.14 + i * 0.34, 0.38, cz + 0.36), woodD);
@@ -584,8 +596,11 @@ function buildStall(b: Building): BuildingView {
   const ty = lv === 1 ? 0.46 : 0.68;
   base.add('wood', lathe([[0, 0], [0.13, 0.0], [0.16, 0.08], [0.15, 0.09]], 10), M(0.45, ty, cz + 0.05), 0xc49a6a);
   for (let i = 0; i < 7; i++) base.add('plain', sphere(0.04, 8, 6), M(0.45 + Math.cos(i) * 0.07, ty + 0.08 + (i > 4 ? 0.04 : 0), cz + 0.05 + Math.sin(i) * 0.07, 0, 0, 0, 1.2, 1, 1), 0xf2d43a);
-  base.add('ceramic', cyl(0.1, 0.09, 0.22, 12), M(0.8, ty + 0.11, cz - 0.1), 0xe8f1f0);
-  base.add('plain', cyl(0.085, 0.085, 0.14, 12), M(0.8, ty + 0.08, cz - 0.1), 0xf7e27a);
+  base.add('glass', lathe([[0, 0], [0.1, 0], [0.11, 0.05], [0.11, 0.2], [0.08, 0.24], [0.08, 0.26]], 14), M(0.8, ty, cz - 0.1), 0xe8f4f0);
+  base.add('plain', cyl(0.095, 0.098, 0.15, 14), M(0.8, ty + 0.085, cz - 0.1), 0xf6d860);
+  for (let k = 0; k < 3; k++) base.add('plain', cyl(0.045, 0.045, 0.008, 10), M(0.8 + (k - 1) * 0.04, ty + 0.06 + k * 0.04, cz - 0.04, Math.PI / 2, 0, k), 0xfff3a0);
+  base.add('wood', cyl(0.085, 0.085, 0.025, 12), M(0.8, ty + 0.27, cz - 0.1), 0x9c6b42);
+  base.add('metal', cyl(0.012, 0.012, 0.06, 6), M(0.8, ty + 0.04, cz - 0.0, Math.PI / 2), 0xb8b8b8);
   for (let i = 0; i < 4; i++) base.add('plain', extrude([[-0.05, 0], [0.05, 0], [0, 0.08]], 0.05, 0.012), M(1.05 + i * 0.12, ty + 0.01, cz + 0.12), 0xf3f0e8);
   base.add('metal', rbox(0.16, 0.08, 0.12, 0.01, 1), M(1.8, ty + 0.04, cz - 0.15), 0x6b7c86);
   // stool for owner

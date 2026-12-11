@@ -114,7 +114,7 @@ export const SHOPS: Record<ShopType, ShopDef> = {
     type: 'cafe', name: '咖啡馆', desc: '点单—萃取—出杯。安静的座位能让客人久坐，也需要有人收拾杯子。', mode: 'counter', dineIn: true, cost: 820,
     size: { w: 5, d: 5 }, minSize: { w: 5, d: 5 }, maxSize: { w: 7, d: 7 }, maintenance: 22, unlockStage: 1,
     roles: ['cashier', 'chef', 'waiter', 'cleaner', 'manager'],
-    palette: { wall: '#e9e1cf', trim: '#2f5d50', awning: ['#2f5d50', '#efe6d2'], roof: '#5d6b63', accent: '#2f5d50', sign: '#2f5d50' },
+    palette: { wall: '#e9e1cf', trim: '#2f5d50', awning: ['#2f5d50', '#efe6d2'], roof: '#82948a', accent: '#2f5d50', sign: '#2f5d50' },
     style: 'plaster', ingredients: ['beans', 'milk', 'tea', 'fruit', 'flour', 'egg'], produced: false, levelCost: [1400, 3600], needs: ['coffee', 'drink', 'sweet'],
   },
   bakery: {
@@ -128,21 +128,21 @@ export const SHOPS: Record<ShopType, ShopDef> = {
     type: 'restaurant', name: '家常餐馆', desc: '入座—点餐—烹饪—上菜—用餐—结账—清桌。最完整也最考验调度的生意。', mode: 'table', dineIn: true, cost: 2600,
     size: { w: 6, d: 6 }, minSize: { w: 6, d: 6 }, maxSize: { w: 7, d: 7 }, maintenance: 40, unlockStage: 3,
     roles: ['waiter', 'chef', 'cashier', 'cleaner', 'manager'],
-    palette: { wall: '#b5583e', trim: '#3a2a22', awning: ['#7a2430', '#e9d8bd'], roof: '#4a3b36', accent: '#d9a441', sign: '#7a2430' },
+    palette: { wall: '#b5583e', trim: '#3a2a22', awning: ['#7a2430', '#e9d8bd'], roof: '#74574b', accent: '#d9a441', sign: '#7a2430' },
     style: 'brick', ingredients: ['rice', 'egg', 'veg', 'meat'], produced: false, levelCost: [2400, 5200], needs: ['food'],
   },
   grocery: {
     type: 'grocery', name: '街坊杂货铺', desc: '进货—补货—挑选—结账。薄利多销，靠的是周转和补货速度。', mode: 'retail', dineIn: false, cost: 1500,
     size: { w: 5, d: 5 }, minSize: { w: 5, d: 5 }, maxSize: { w: 7, d: 7 }, maintenance: 20, unlockStage: 3,
     roles: ['cashier', 'stocker', 'cleaner', 'manager'],
-    palette: { wall: '#dfe7ec', trim: '#2c4f7c', awning: ['#2c4f7c', '#f3efe3'], roof: '#3e5f7d', accent: '#e0a43a', sign: '#2c4f7c' },
+    palette: { wall: '#dfe7ec', trim: '#2c4f7c', awning: ['#2c4f7c', '#f3efe3'], roof: '#5f83a3', accent: '#e0a43a', sign: '#2c4f7c' },
     style: 'wood', ingredients: ['snack', 'goods', 'fruit', 'milk'], produced: false, levelCost: [1400, 3600], needs: ['grocery'],
   },
   florist: {
     type: 'florist', name: '花与绿', desc: '进花—扎束—陈列—包装。鲜花只能放两天，高端客人愿意为好花买单。', mode: 'retail', dineIn: false, cost: 1500,
     size: { w: 5, d: 5 }, minSize: { w: 5, d: 5 }, maxSize: { w: 7, d: 7 }, maintenance: 22, unlockStage: 4,
     roles: ['cashier', 'chef', 'stocker', 'cleaner', 'manager'],
-    palette: { wall: '#e8d4dc', trim: '#5c6e4a', awning: ['#c77a95', '#f7ecef'], roof: '#6d5a6a', accent: '#5c6e4a', sign: '#5c6e4a' },
+    palette: { wall: '#e8d4dc', trim: '#5c6e4a', awning: ['#c77a95', '#f7ecef'], roof: '#94798b', accent: '#5c6e4a', sign: '#5c6e4a' },
     style: 'plaster', ingredients: ['flower', 'plant'], produced: true, levelCost: [1500, 3800], needs: ['flower'],
   },
 };

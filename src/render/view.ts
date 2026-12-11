@@ -582,6 +582,11 @@ export class View {
     this.time += dtReal * (g.paused ? 0.25 : Math.min(2.2, 0.6 + speed * 0.4));
     this.rig.update(dtReal);
     this.ground.sync(g.tiles, g.parcels);
+    {
+      const occ = new Set<string>();
+      for (const b of g.buildings) { const [fw, fd] = bFoot(b); for (const p of g.parcels) if (b.ox / RES < p.x1 && (b.ox + fw) / RES > p.x0 && b.oz / RES < p.z1 && (b.oz + fd) / RES > p.z0) occ.add(p.id); }
+      this.ground.setOccupied(occ);
+    }
     this.syncBuildings();
     this.syncProps();
     this.updateCutaway(dtReal);
