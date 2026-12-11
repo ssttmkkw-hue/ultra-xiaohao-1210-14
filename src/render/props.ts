@@ -116,7 +116,7 @@ function fountain(): { b: Builder; water: THREE.Mesh } {
   b.add('stone', lathe([[0, 0], [0.48, 0.0], [0.5, 0.08], [0.42, 0.1], [0, 0.04]], 20), M(0, 0.86, 0), 0xcfc5b4);
   b.add('stone', lathe([[0.06, 0], [0.04, 0.25], [0.08, 0.3], [0.0, 0.38]], 12), M(0, 0.92, 0), 0xd8cfbf);
   for (let i = 0; i < 8; i++) b.add('stone', rbox(0.3, 0.05, 0.12, 0.02, 1), M(Math.cos(i * 0.785) * 1.12, 0.33, Math.sin(i * 0.785) * 1.12, -i * 0.785), 0xd8cfbf);
-  const wm = new THREE.MeshStandardMaterial({ color: 0x6aa6b0, roughness: 0.05, transparent: true, opacity: 0.82 });
+  const wm = new THREE.MeshStandardMaterial({ color: 0x6aa6b0, roughness: 0.12, transparent: true, opacity: 0.82 });
   const water = new THREE.Mesh(new THREE.CircleGeometry(1.02, 28), wm);
   water.rotation.x = -Math.PI / 2; water.position.y = 0.27;
   return { b, water };

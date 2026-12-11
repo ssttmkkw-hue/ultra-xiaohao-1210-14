@@ -416,9 +416,21 @@ export class UI {
       case 'shops': [head, body] = this.shopsList(); break;
       default: return;
     }
-    const scroll = (p.querySelector('.pb') as HTMLElement | null)?.scrollTop ?? 0;
-    p.innerHTML = `<div class="ph">${head}<button class="x" data-act="close">✕</button></div>${tabs ? `<div class="tabs">${tabs}</div>` : ''}<div class="pb">${body}</div>`;
-    (p.querySelector('.pb') as HTMLElement).scrollTop = scroll;
+    // patch only the parts that changed so buttons under the cursor stay put
+    const key = this.panel + ':' + (sel ? sel.kind + (sel as any).id : '');
+    if (p.dataset.key !== key || !p.querySelector('.pb')) {
+      p.innerHTML = `<div class="ph"></div><div class="tabs"></div><div class="pb"></div>`;
+      p.dataset.key = key;
+    }
+    const ph = p.querySelector('.ph') as HTMLElement, tb = p.querySelector('.tabs') as HTMLElement, pb = p.querySelector('.pb') as HTMLElement;
+    const headH = `${head}<button class="x" data-act="close">✕</button>`;
+    if (ph.dataset.h !== headH) { ph.innerHTML = headH; ph.dataset.h = headH; }
+    if (tb.dataset.h !== tabs) { tb.innerHTML = tabs; tb.dataset.h = tabs; tb.style.display = tabs ? '' : 'none'; }
+    if (pb.dataset.h !== body) {
+      // keep focus / slider drags intact: skip while an input inside the body is focused
+      const focused = document.activeElement && pb.contains(document.activeElement) && (document.activeElement as HTMLElement).tagName !== 'BUTTON';
+      if (!focused) { const sc = pb.scrollTop; pb.innerHTML = body; pb.dataset.h = body; pb.scrollTop = sc; }
+    }
     p.style.display = 'flex';
     this.renderBadges();
   }
@@ -784,7 +796,7 @@ export class UI {
   private openParcel(id: string) {
     const g = this.game;
     const p = g.parcels.find((x) => x.id === id)!;
-    this.view.rig.flyTo((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2 + 1, 16);
+    if (!this.tool) this.view.rig.flyTo((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2 + 1, 16);
     this.openModal(`<h2>🪧 ${p.name}</h2><div class="small">面积 ${p.x1 - p.x0}×${p.z1 - p.z0} · ${p.facing === 0 ? '位于街道北侧，店门朝南' : '位于街道南侧，店门朝北'}</div>
       <div class="sep"></div><div class="row"><b style="font-size:20px">${money(p.price)}</b><span class="grow"></span>${p.stage > g.stage ? `<span class="bad small">🔒 需要商业阶段 ${p.stage}</span>` : ''}
       <button class="btn" data-act="closeModal">再想想</button><button class="btn primary" data-act="buyParcel" data-arg="${p.id}" ${p.stage > g.stage || g.cash < p.price ? 'disabled' : ''}>买下</button></div>`);
@@ -882,6 +894,8 @@ export class UI {
     this.el.buildbar.style.display = 'flex';
     if (t.k === 'furn' || t.k === 'moveFurn') { this.view.cutaway = 'on'; const b = this.game.building(t.shop)!; const [fw, fd] = bFoot(b); this.view.rig.flyTo((b.ox + fw / 2) / RES, (b.oz + fd / 2) / RES + 0.5, 11); }
     if (t.k === 'shop') this.view.rig.flyTo(20, 15, 32);
+    // keep the map clear while placing things on the street
+    if (t.k === 'shop' || t.k === 'prop' || t.k === 'pave' || t.k === 'moveShop' || t.k === 'moveProp') { this.el.panel.style.display = 'none'; this.panel = null; }
   }
   cancelTool() {
     this.tool = null;

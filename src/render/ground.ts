@@ -145,7 +145,7 @@ function paintTile(ctx: CanvasRenderingContext2D, tiles: Uint8Array, tx: number,
 
 // ------------------------------------------------------------------ water
 function waterMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: 0x2f5f5a, roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.9, envMapIntensity: 1.2 });
+  const m = new THREE.MeshStandardMaterial({ color: 0x2f5f5a, roughness: 0.16, metalness: 0.0, transparent: true, opacity: 0.9, envMapIntensity: 1.2 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = GLOBAL.uTime; sh.uniforms.uWet = GLOBAL.uWet; sh.uniforms.uNight = GLOBAL.uNight; sh.uniforms.uSnow = GLOBAL.uSnow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')

@@ -3,6 +3,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+// Safety net for the HDR pipeline: a single Inf/NaN pixel from an extreme specular
+// highlight (half-float overflow) would be smeared over the whole screen by bloom.
+// Clamp every lit material's output to a sane HDR range.
+if (!THREE.ShaderChunk.opaque_fragment.includes('LANTERN_CLAMP')) {
+  THREE.ShaderChunk.opaque_fragment = '// LANTERN_CLAMP\noutgoingLight = clamp(outgoingLight, vec3(0.0), vec3(24.0));\n' + THREE.ShaderChunk.opaque_fragment;
+}
 import { woodTex, plasterTex, brickTex, stoneTex, roofTex, plankTex, tileFloorTex } from './textures';
 
 export const GLOBAL = {
@@ -68,7 +75,7 @@ export function mats(): Record<Family, THREE.Material> {
     roof: std({ vertexColors: true, map: rf, bumpMap: rf, bumpScale: 1.5, roughness: 0.78 }),
     metal: std({ vertexColors: true, metalness: 0.75, roughness: 0.38 }, { snow: false }),
     gold: std({ vertexColors: true, metalness: 0.9, roughness: 0.3, color: 0xffffff }, { snow: false }),
-    glass: std({ vertexColors: true, metalness: 0.1, roughness: 0.06, envMapIntensity: 1.6, emissive: new THREE.Color(0xffb35c), emissiveIntensity: 0, transparent: true, opacity: 0.72 }, { snow: false }),
+    glass: std({ vertexColors: true, metalness: 0.1, roughness: 0.12, envMapIntensity: 1.6, emissive: new THREE.Color(0xffb35c), emissiveIntensity: 0, transparent: true, opacity: 0.72 }, { snow: false }),
     glow: new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffc77a, emissiveIntensity: 0.2, roughness: 0.5 }),
     foliage: std({ vertexColors: true, roughness: 0.88 }, { wind: 0.06 }),
     fabric: std({ vertexColors: true, roughness: 0.95 }),
