@@ -288,6 +288,7 @@ export class Ground {
       }
       this.tex.needsUpdate = true;
       this.buildSurface(tiles);
+      this.lastTiles = tiles;
       this.buildGrass(tiles);
     }
     const pk = parcels.map((p) => (p.owned ? 1 : 0)).join('');
@@ -296,6 +297,16 @@ export class Ground {
   }
   /** vacant lots keep their shrubs and wildflowers until something is built on them */
   setOccupied(ids: Set<string>) { for (const [id, g] of this.wild) g.visible = !ids.has(id); }
+  private blocked = new Set<number>();
+  private blockedKey = '';
+  private lastTiles: Uint8Array | null = null;
+  /** tiles covered by buildings get no grass tufts poking through the floor */
+  setBlocked(cells: Set<number>) {
+    const key = [...cells].sort((a, b) => a - b).join(',');
+    if (key === this.blockedKey) return;
+    this.blockedKey = key; this.blocked = cells;
+    if (this.lastTiles) this.buildGrass(this.lastTiles);
+  }
 
   private buildSurface(tiles: Uint8Array) {
     if (this.surf) { this.group.remove(this.surf); this.surf.geometry.dispose(); }
@@ -357,7 +368,7 @@ export class Ground {
     const rng = new RNG(99);
     const per = this.quality >= 2 ? 3.2 : this.quality === 1 ? 1.8 : 0.7;
     const cells: [number, number][] = [];
-    for (let tz = 0; tz < D; tz++) for (let tx = 0; tx < W; tx++) { const t = tiles[tz * W + tx]; if (t === T.Grass || t === T.Garden) cells.push([tx, tz]); }
+    for (let tz = 0; tz < D; tz++) for (let tx = 0; tx < W; tx++) { const t = tiles[tz * W + tx]; if ((t === T.Grass || t === T.Garden) && !this.blocked.has(tz * W + tx)) cells.push([tx, tz]); }
     // tuft geometry: a few thin cones
     const parts: THREE.BufferGeometry[] = [];
     for (let i = 0; i < 6; i++) {

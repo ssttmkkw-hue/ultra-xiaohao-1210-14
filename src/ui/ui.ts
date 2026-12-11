@@ -92,6 +92,7 @@ export class UI {
     this.el.top = this.mk('card hud-top');
     this.el.right = this.mk('card hud-right');
     this.el.goals = this.mk('card goals');
+    if (window.innerWidth < 820) this.el.goals.classList.add('min');
     this.el.toolbar = this.mk('card toolbar');
     this.el.panel = this.mk('card panel'); this.el.panel.style.display = 'none';
     this.el.toasts = this.mk('toasts');

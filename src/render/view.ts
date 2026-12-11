@@ -586,6 +586,9 @@ export class View {
       const occ = new Set<string>();
       for (const b of g.buildings) { const [fw, fd] = bFoot(b); for (const p of g.parcels) if (b.ox / RES < p.x1 && (b.ox + fw) / RES > p.x0 && b.oz / RES < p.z1 && (b.oz + fd) / RES > p.z0) occ.add(p.id); }
       this.ground.setOccupied(occ);
+      const cells = new Set<number>();
+      for (const b of g.buildings) { if (b.type === 'stall') continue; const [fw, fd] = bFoot(b); for (let z = Math.floor(b.oz / RES); z < Math.ceil((b.oz + fd) / RES); z++) for (let x = Math.floor(b.ox / RES); x < Math.ceil((b.ox + fw) / RES); x++) cells.add(z * W + x); }
+      this.ground.setBlocked(cells);
     }
     this.syncBuildings();
     this.syncProps();
