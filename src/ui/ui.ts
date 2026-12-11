@@ -204,7 +204,9 @@ export class UI {
       <div class="bar" style="margin-top:4px"><i style="width:${g.stage >= 6 ? 100 : (doneN / Math.max(1, stageGoals.length)) * 100}%"></i></div>`;
     const sp = g.paused ? 0 : g.speed;
     const wk = g.weather;
-    this.el.top.innerHTML = `<div class="weather">${WEATHER_ICONS[wk]}<small>${Math.round(g.temp)}°C</small></div>
+    const nightNow = g.hour < 5.5 || g.hour > 19.5;
+    const wIcon = nightNow && (wk === 'sunny' || wk === 'festival') ? '🌙' : nightNow && wk === 'cloudy' ? '☁️' : WEATHER_ICONS[wk];
+    this.el.top.innerHTML = `<div class="weather">${wIcon}<small>${Math.round(g.temp)}°C</small></div>
       <div><div class="clock">${fmtTime(g.hour)}</div><div class="date">第 ${g.day} 天 · ${SEASON_NAMES[g.season]} · ${WEATHER_NAMES[wk]}</div></div>
       <div class="speed">${[[0, g.paused ? '▶' : '⏸'], [1, '1×'], [2, '2×'], [4, '4×']].map(([s, l]) => `<button data-speed="${s}" class="${(s === 0 && g.paused) || (s !== 0 && s === sp) ? 'on' : ''}" title="${s === 0 ? '暂停 (空格)' : s + '倍速'}">${l}</button>`).join('')}</div>`;
     const sat = (() => { let s = 0, n = 0; for (const b of g.shops()) { s += b.day.satSum; n += b.day.satN; } return n ? s / n : 0; })();

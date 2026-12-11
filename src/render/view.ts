@@ -387,13 +387,13 @@ export class View {
     e.sun.color.copy(sunCol);
     e.sun.intensity = (day ? 2.7 * THREE.MathUtils.smoothstep(sinEl, 0.0, 0.2) : 0) * (1 - overcast * 0.72);
     // moon light at night
-    const moon = night * 0.42;
+    const moon = night * 0.34;
     if (!day || e.sun.intensity < 0.3) {
       dir.set(-0.4, 0.8, 0.45).normalize();
       e.sun.color.set(0x9db4e8);
       e.sun.intensity = Math.max(e.sun.intensity, moon);
     }
-    e.hemi.intensity = 0.55 + twilight * 0.55 + overcast * 0.35;
+    e.hemi.intensity = 0.36 + twilight * 0.74 + overcast * 0.35 * twilight;
     e.hemi.color.set(0xcfe0ff).lerp(new THREE.Color(0x3a4a78), night * 0.85).lerp(new THREE.Color(0xd0d4d8), overcast * 0.5);
     e.hemi.groundColor.set(0x7a6a50).lerp(new THREE.Color(0x1e1a24), night * 0.8);
     e.fill.intensity = 0.3 * twilight;
@@ -403,7 +403,7 @@ export class View {
     (e.scene.background as THREE.Color).copy(bg);
     (e.scene.fog as THREE.Fog).color.copy(bg);
     (e.scene.fog as THREE.Fog).near = 70 - rain * 30;
-    e.renderer.toneMappingExposure = 1.0 + night * 0.25;
+    e.renderer.toneMappingExposure = 1.0 + night * 0.12;
     const t = this.rig.smoothedTarget;
     e.fitShadow(t.x, t.z, Math.min(30, this.rig.smoothedDist * 0.75 + 4), dir);
     GLOBAL.uNight.value = night;

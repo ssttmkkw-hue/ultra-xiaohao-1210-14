@@ -13,7 +13,7 @@ const quality = (qParam !== null ? Number(qParam) : savedQ !== null ? Number(sav
 
 let game: Game;
 const loaded = params.has('new') ? null : loadLocal();
-if (loaded) game = loaded;
+if (loaded) { game = loaded; game.prewarm(); }
 else { game = new Game(Number(params.get('seed') ?? Date.now() % 100000)); game.newGame(); }
 
 // test hooks: fast-forward with the scripted player (used for automated visual checks)

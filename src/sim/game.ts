@@ -926,6 +926,18 @@ export class Game {
       spawnCustomer(this);
     }
   }
+  /** after loading a save, put passers-by back on the street (customers are not persisted) */
+  prewarm() {
+    if (this.hour < 6 || this.hour > 22) return;
+    const n = Math.min(60, Math.round(this.spawnRate() * 3));
+    for (let i = 0; i < n; i++) {
+      const c = spawnCustomer(this);
+      if (!c || c.path.length < 3) continue;
+      const k = Math.floor(this.rng.range(0, c.path.length * 0.7));
+      const p = c.path[k];
+      c.x = p.x; c.z = p.z; c.pathI = k;
+    }
+  }
   sendToExit(c: Customer) {
     const g = GATES[c.exitGate];
     c.state = 'leave';
