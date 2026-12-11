@@ -360,8 +360,12 @@ export class UI {
     if (p.kind === 'building') this.tab.shop = this.tab.shop || 'overview';
     this.renderPanel();
   }
+  private hoverScreen = { x: -1e9, y: -1e9 };
+  private aisleCache = { key: '', blocks: false };
+  private lastPl: ReturnType<UI['placement']> = null;
   private onHover(x: number, y: number) {
     this.hoverPt = this.view.groundPoint(x, y);
+    this.hoverScreen = { x, y };
     if (this.tool && this.tool.k === 'pave' && this.paintDrag && this.hoverPt) this.game.pave(Math.floor(this.hoverPt.x), Math.floor(this.hoverPt.z), this.tool.on);
   }
   private onKey(e: KeyboardEvent) {
@@ -902,6 +906,7 @@ export class UI {
   }
   cancelTool() {
     this.tool = null;
+    this.lastPl = null;
     this.el.buildbar.style.display = 'none';
     if (this.ghost) { this.view.ghost.remove(this.ghost); this.ghost = null; }
     this.ghostKey = '';
@@ -936,7 +941,12 @@ export class UI {
       const [lx, lz] = worldToB(b, p.x, p.z);
       const [rw, rd] = t.rot & 1 ? [d.fd, d.fw] : [d.fw, d.fd];
       const x = Math.round(lx - rw / 2), z = Math.round(lz - rd / 2);
-      const ok = t.k === 'furn' ? g.canPlaceFurn(b, def, x, z, t.rot) : g.canPlaceFurn(b, def, x, z, t.rot, t.fid);
+      let ok = t.k === 'furn' ? g.canPlaceFurn(b, def, x, z, t.rot) : g.canPlaceFurn(b, def, x, z, t.rot, t.fid);
+      if (!ok) {
+        const ck = `${b.id}:${def}:${x}:${z}:${t.rot}:${t.k === 'moveFurn' ? t.fid : 0}:${b.furniture.length}`;
+        if (this.aisleCache.key !== ck) this.aisleCache = { key: ck, blocks: g.furnBlocksAisle(b, def, x, z, t.rot, t.k === 'moveFurn' ? t.fid : 0) };
+        if (this.aisleCache.blocks) ok = '这样摆放会挡住通道或工作位';
+      }
       // world centre
       const f = { def, x, z, rot: t.rot } as Furniture;
       const cx = x + rw / 2, cz = z + rd / 2;
@@ -965,6 +975,7 @@ export class UI {
     if (!t) return;
     const g = this.game;
     const pl = this.placement();
+    this.lastPl = pl;
     const key = JSON.stringify(t);
     if (key !== this.ghostKey) {
       if (this.ghost) this.view.ghost.remove(this.ghost);
@@ -1027,8 +1038,11 @@ export class UI {
   }
   private applyTool(sx: number, sy: number) {
     const g = this.game, t = this.tool!;
-    this.hoverPt = this.view.groundPoint(sx, sy);
-    const pl = this.placement();
+    // commit exactly where the ghost was shown (the camera may still be gliding);
+    // touch has no hover, so fall back to the tapped point
+    const sameSpot = Math.hypot(sx - this.hoverScreen.x, sy - this.hoverScreen.y) <= 6 && !!this.lastPl;
+    if (!sameSpot) this.hoverPt = this.view.groundPoint(sx, sy);
+    const pl = sameSpot ? this.lastPl : this.placement();
     if (!pl) return;
     if (t.k === 'shop' && pl.ok && pl.extra?.parcel && !pl.extra.parcel.owned) { this.openParcel(pl.extra.parcel.id); return; }
     if (pl.ok) { g.toast(pl.ok, 'bad'); this.audio.thud(); return; }

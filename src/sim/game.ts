@@ -553,6 +553,25 @@ export class Game {
     this.emit({ kind: 'place', ...furnCenterW(b, f) });
     return true;
   }
+  /** would this placement cut off a work spot or seat? (used by the placement preview) */
+  furnBlocksAisle(b: Building, def: string, x: number, z: number, rot: number, ignore = 0): boolean {
+    const ver = this.nav.version;
+    const moving = ignore ? b.furniture.find((f) => f.id === ignore) : undefined;
+    let ok: boolean;
+    if (moving) {
+      const o = [moving.x, moving.z, moving.rot];
+      moving.x = x; moving.z = z; moving.rot = rot;
+      this.rebuildNav(); ok = this.layoutReachable(b);
+      [moving.x, moving.z, moving.rot] = o;
+    } else {
+      b.furniture.push(makeFurniture(-1, def, x, z, rot));
+      this.rebuildNav(); ok = this.layoutReachable(b);
+      b.furniture.pop();
+    }
+    this.rebuildNav();
+    this.nav.version = ver; // grid is identical to before: agents need not re-plan
+    return !ok;
+  }
   moveFurn(b: Building, f: Furniture, x: number, z: number, rot: number): boolean {
     const err = this.canPlaceFurn(b, f.def, x, z, rot, f.id);
     if (err) { this.toast(err, 'bad'); return false; }
